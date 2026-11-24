@@ -329,6 +329,14 @@ t('Fire: flapping and low channels detected, stale channels skipped', function (
   assert.strictEqual(r.msg.pm_severity_raw, 'WARNING');
 });
 
+t('Fire: per-cylinder status marks unstable, low and high channels', function () {
+  var r = run('LT Panel Fire Profile', fireData());
+  var st = JSON.parse(r.msg.pm_cylinder_status);
+  assert.strictEqual(st['1'], 'LOW');
+  assert.strictEqual(st['5'], 'UNSTABLE');
+  assert.strictEqual(st['2'], 'HIGH');
+});
+
 t('Fire: ignore_channels respected', function () {
   var low = [{ts: NOW, value: 'false'}];
   var r = run('LT Panel Fire Profile', {cylinder_pressure_9: JSON.stringify(low)}, {config: {ignore_channels: [9]}});

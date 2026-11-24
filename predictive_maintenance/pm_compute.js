@@ -607,7 +607,7 @@ if (kind === 'DG') {
   }
   chans.sort(function (a, b) { return a.n - b.n; });
   var flapN = lim('flap_changes');
-  var lowList = [], flapList = [], okCount = 0;
+  var lowList = [], flapList = [], okCount = 0, cylStatus = {};
   for (var c = 0; c < chans.length; c++) {
     var ch = chans[c];
     if (ignore.indexOf(ch.n) >= 0) continue;
@@ -625,10 +625,12 @@ if (kind === 'DG') {
     for (var q = 1; q < vals.length; q++) {
       if (vals[q] !== vals[q - 1]) changes++;
     }
-    if (flapN !== null && changes >= flapN) flapList.push(ch.n + ' (' + changes + ' changes)');
-    else if (!vals[vals.length - 1]) lowList.push(ch.n);
-    else okCount++;
+    if (flapN !== null && changes >= flapN) { flapList.push(ch.n + ' (' + changes + ' changes)'); cylStatus[ch.n] = 'UNSTABLE'; }
+    else if (!vals[vals.length - 1]) { lowList.push(ch.n); cylStatus[ch.n] = 'LOW'; }
+    else { okCount++; cylStatus[ch.n] = 'HIGH'; }
   }
+  // per-cylinder state read by the dashboard gauges: a signal that keeps flipping is not a pressure reading
+  out.pm_cylinder_status = JSON.stringify(cylStatus);
   out.pm_cylinders_ok = okCount;
   out.pm_cylinders_low = lowList.length;
   out.pm_cylinders_unstable = flapList.length;
