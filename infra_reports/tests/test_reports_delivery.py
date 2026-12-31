@@ -81,6 +81,14 @@ class ChartsTest(unittest.TestCase):
         self.assertEqual(tick_labels([0, 0.5, 1, 1.5]), ["0", "0.5", "1", "1.5"])
         self.assertEqual(tick_labels([0, 250, 500, 1000]), ["0", "250", "500", "1,000"])
 
+    def test_constant_reading_with_float_noise(self):
+        # Bucket averages of a constant reading differ only by float rounding (real LT / DG values)
+        for lo, hi in ((431.3539999999958, 431.3539999999989), (26.699999999999918, 26.699999999999992)):
+            ticks = nice_ticks(lo, hi)
+            self.assertLess(ticks[0], lo)
+            self.assertGreater(ticks[-1], hi)
+            self.assertIn("<path", svg_line_chart([("a", "#000", [lo, hi, lo])], START))
+
     def test_empty_chart(self):
         self.assertIn("No valid readings", svg_line_chart([("a", "#000", [None, None])], START))
         self.assertIn("<path", svg_line_chart([("a", "#000", [1.0, 2.0, None, 3.0])], START))

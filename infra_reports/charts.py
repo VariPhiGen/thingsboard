@@ -32,6 +32,9 @@ def tick_labels(ticks):
 
 def nice_ticks(lo, hi, count=4):
     """Round axis ticks covering [lo, hi]."""
+    # Averages of a constant reading differ by float noise; the rounded ticks would collapse to one value
+    if hi - lo <= max(abs(lo), abs(hi), 1) * 1e-9:
+        hi = lo
     if hi == lo:
         pad = abs(hi) * 0.1 or 1
         lo, hi = lo - pad, hi + pad
